@@ -123,9 +123,18 @@ def cargo_build(crate, args, novec=False):
 
 def check_novec_flags(target):
     """Exit if a binary in a -novec target directory was not built with
-    NOVEC_RUSTFLAGS (as recorded by cargo in its fingerprints)."""
+    NOVEC_RUSTFLAGS (as recorded by cargo in its fingerprints), or if there
+    is no fingerprint to check. Cargo keeps the fingerprints of a binary in
+    release/.fingerprint/<crate>-<hash> (e.g., version 1.99) or in
+    release/build/<crate>/<hash>/fingerprint (e.g., version 1.100)."""
     expected = NOVEC_RUSTFLAGS.split()
-    for f in (target / "release" / ".fingerprint").glob("*/bin-*.json"):
+    release = target / "release"
+    fingerprints = (list((release / ".fingerprint").glob("*/bin-*.json"))
+                    + list((release / "build").glob("*/*/fingerprint/bin-*.json")))
+    if not fingerprints:
+        sys.exit(f"No fingerprint of a binary in {release}: "
+                 "cannot check the flags of the build")
+    for f in fingerprints:
         flags = json.loads(f.read_text()).get("rustflags")
         if flags != expected:
             sys.exit(f"{f} was built with flags {flags}, not {expected}")
@@ -2173,6 +2182,8 @@ def _plot_one(figure_name, args, plt):
                      label=label)
 
         title = fig_cfg["title"].format(bits=bits) if "{bits}" in fig_cfg["title"] else fig_cfg["title"]
+        if bits == 1:
+            title = title.replace("(1 bits)", "(1 bit)")
         plt.title(title)
         plt.xlabel("Number of keys")
         plt.ylabel(fig_cfg["ylabel"])
@@ -2396,14 +2407,15 @@ def _filter_cells(method_name, bits_order, path_fn, value_fn, results_dir):
 
 
 def _filter_constr_row(label, variants, bits_order, n, args):
-    """Build one construction row (sequential | parallel, integer ns/key);
-    returns None if the row has no construction data at all."""
+    """Build one construction row (sequential | parallel, ns/key with one
+    decimal, like the query rows); returns None if the row has no
+    construction data at all."""
     if variants["constr_seq"] is None and variants["constr_par"] is None:
         return None
 
     def value(text, tool):
         v = parse_build(text, tool).get("constr_ns")
-        return "" if v is None else f"{v:.0f}"
+        return "" if v is None else f"{v:.1f}"
 
     row = label
     for mode in ("constr_seq", "constr_par"):
