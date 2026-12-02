@@ -212,7 +212,8 @@ def resolve_methods(arg):
 def resolve_bits(arg):
     """Turn a --bits argument into a list of integer bit widths.
 
-    Accepts "all", "even", "odd", or a comma-separated list of ints.
+    Accepts "all" (the six widths of the paper), "even", "odd", or a
+    comma-separated list of ints, which may contain other widths (e.g., 1).
     """
     if arg == "all":
         return ALL_BITS
@@ -2903,7 +2904,8 @@ def make_parser():
         sp.add_argument("--method", default="all",
                         help="Method name(s), comma-separated, or 'all'")
         sp.add_argument("--bits", default="all",
-                        help="Bit widths: 'all', 'even', 'odd', or comma-separated ints")
+                        help="Bit widths: 'all' (the six widths of the paper), 'even', "
+                             "'odd', or comma-separated ints (e.g., 1)")
         sp.add_argument("--max-log2", type=int, default=None,
                         help=f"Tighten the per-method max_log2 cap (min: {MIN_LOG2}). "
                              "If omitted, only the per-method cap in configs.py applies.")
@@ -2938,8 +2940,9 @@ def make_parser():
                          "(default: FuseAug3Shards,FuseAug3Shards-novec,BuRR,VFunc,"
                          "VFunc-novec,PHunc,PHuncBits,BuRRFunc)")
     mb.add_argument("--bits", default="all",
-                    help="Bit widths: 'all' (default), 'even', 'odd', or "
-                         "comma-separated ints")
+                    help="Bit widths: 'all' (default, the six widths of the "
+                         "paper), 'even', 'odd', or comma-separated ints "
+                         "(e.g., 1)")
     mb.add_argument("--total-log2", type=int, default=MULTI_TOTAL_LOG2,
                     help="Log2 of the total number of keys: each size n is "
                          "tested on 2^total-log2 / n structures (default: "

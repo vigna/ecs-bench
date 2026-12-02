@@ -19,6 +19,11 @@ Bit widths for filters come in two families:
   - "even" (8, 16, 32): power-of-2 widths, byte-aligned storage
   - "odd" (9, 17, 33): non-power-of-2
 
+These six widths are those of the paper, and "all" means these six. Other
+widths can be given explicitly: we tested --bits 1 (one-bit values, as in the
+retrieval structures inside some minimal perfect hash functions), which is
+stored like the "odd" widths. The Sux4J methods support only the six widths.
+
 To add a new method add an entry to METHODS following the existing pattern.
 """
 

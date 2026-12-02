@@ -220,6 +220,22 @@ never recomputes a data point that already has a result file, so it is safe
    on the results of the paper. A further table, `java`, is not used by the
    paper.
 
+`--bits all` (the default) means the six output widths of the paper, but
+`--bits` accepts other widths too. For example, these commands test one-bit
+values, as in the retrieval structures inside some minimal perfect hash
+functions, and plot the query times:
+
+```sh
+python3 bench/run.py bench --bits 1 \
+    --method FuseAug3Shards,FuseAug3Shards-novec,BuRR,BuRR-pos,BuRR-func,PHuncBits
+python3 bench/run.py multi-bench --bits 1 \
+    --method FuseAug3Shards,FuseAug3Shards-novec,BuRR,PHuncBits
+python3 bench/run.py plot --figure filter-query --bits 1
+python3 bench/run.py plot --figure filter-multiquery --bits 1
+```
+
+The Sux4J methods support only the six widths of the paper.
+
 Explore the help of `run.py` for more fine-grained control, e.g. to run only a
 subset of methods or sizes, or to keep the transient serialized data (which is
 deleted by default to save space).
